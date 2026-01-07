@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class WsSignaling {
@@ -22,7 +23,7 @@ class WsSignaling {
   /// Kết nối WebSocket
   void connect({String serverUrl = 'ws://192.168.1.46:3000'}) {
     channel = WebSocketChannel.connect(Uri.parse(serverUrl));
-    print('✅ Connected to signaling server');
+    debugPrint('✅ Connected to signaling server');
 
     channel.stream.listen(
       (message) {
@@ -30,55 +31,37 @@ class WsSignaling {
           final data = jsonDecode(message);
           _handleMessage(data);
         } else {
-          print('⚠️ Unsupported message type: ${message.runtimeType}');
+          debugPrint('⚠️ Unsupported message type: ${message.runtimeType}');
         }
       },
-      onError: (err) => print('❌ WebSocket error: $err'),
-      onDone: () => print('❌ WebSocket disconnected'),
+      onError: (err) => debugPrint('❌ WebSocket error: $err'),
+      onDone: () => debugPrint('❌ WebSocket disconnected'),
     );
   }
 
   /// CREATE ROOM
   void createRoom(String roomId) {
-    _send({
-      'type': 'create-room',
-      'roomId': roomId,
-    });
+    _send({'type': 'create-room', 'roomId': roomId});
   }
 
   /// JOIN ROOM
   void joinRoom(String roomId) {
-    _send({
-      'type': 'join-room',
-      'roomId': roomId,
-    });
+    _send({'type': 'join-room', 'roomId': roomId});
   }
 
   /// SEND OFFER
   void sendOffer(String roomId, dynamic sdp) {
-    _send({
-      'type': 'offer',
-      'roomId': roomId,
-      'sdp': sdp,
-    });
+    _send({'type': 'offer', 'roomId': roomId, 'sdp': sdp});
   }
 
   /// SEND ANSWER
   void sendAnswer(String roomId, dynamic sdp) {
-    _send({
-      'type': 'answer',
-      'roomId': roomId,
-      'sdp': sdp,
-    });
+    _send({'type': 'answer', 'roomId': roomId, 'sdp': sdp});
   }
 
   /// SEND ICE
   void sendIceCandidate(String roomId, dynamic candidate) {
-    _send({
-      'type': 'ice-candidate',
-      'roomId': roomId,
-      'candidate': candidate,
-    });
+    _send({'type': 'ice-candidate', 'roomId': roomId, 'candidate': candidate});
   }
 
   /// SEND MESSAGE (P2P / optional)
@@ -115,7 +98,7 @@ class WsSignaling {
         }
         break;
       default:
-        print('⚠️ Unknown message type: $type');
+        debugPrint('⚠️ Unknown message type: $type');
     }
   }
 

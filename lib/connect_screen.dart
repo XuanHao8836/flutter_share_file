@@ -33,18 +33,19 @@ class _ConnectScreenState extends State<ConnectScreen> {
   String? sendingFileName;
   List<ReceivedFile> receivedFiles = [];
 
-  final _shareButtonKey = GlobalKey();
+  final List<GlobalKey> _shareButtonKeys = [];
   bool _isSharing = false;
 
-  Future<void> shareFile(File file) async {
+  Future<void> shareFile(
+    File file,
+    GlobalKey<State<StatefulWidget>> key,
+  ) async {
     if (_isSharing) return; // chặn spam
-
     _isSharing = true;
 
     try {
       Rect? origin;
-      final box =
-          _shareButtonKey.currentContext?.findRenderObject() as RenderBox?;
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
       if (box != null && box.hasSize) {
         origin = box.localToGlobal(Offset.zero) & box.size;
       }
@@ -57,9 +58,11 @@ class _ConnectScreenState extends State<ConnectScreen> {
         MediaQuery.of(context).size.height / 2,
       );
 
-      await Share.shareXFiles([XFile(file.path)], sharePositionOrigin: origin);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], sharePositionOrigin: origin),
+      );
     } catch (e) {
-      print("Error sharing file: $e");
+      debugPrint("Error sharing file: $e");
     } finally {
       _isSharing = false; // reset trạng thái sau khi share xong
     }
@@ -97,6 +100,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
       },
       onFileReceived: (file, fileName) {
         setState(() {
+          _shareButtonKeys.add(GlobalKey());
           receivedFiles.add(
             ReceivedFile(
               file: file,
@@ -246,6 +250,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                 itemCount: receivedFiles.length,
                 itemBuilder: (context, index) {
                   final item = receivedFiles[index];
+                  final key = _shareButtonKeys[index];
 
                   return ListTile(
                     leading: const Icon(Icons.insert_drive_file),
@@ -254,8 +259,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
                       "${(item.size / 1024 / 1024).toStringAsFixed(2)} MB",
                     ),
                     trailing: ElevatedButton(
-                      key: _shareButtonKey,
-                      onPressed: () => shareFile(item.file),
+                      key: key,
+                      onPressed: () => shareFile(item.file, key),
                       child: const Text("Share"),
                     ),
                   );

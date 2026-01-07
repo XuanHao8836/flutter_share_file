@@ -54,7 +54,7 @@ class WebrtcService {
       _setupDataChannel();
     };
     _peerConnection.onConnectionState = (state) {
-      print('🔗 PeerConnection state: $state');
+      debugPrint('🔗 PeerConnection state: $state');
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
         onConnectionChanged?.call(true);
       } else {
@@ -62,19 +62,19 @@ class WebrtcService {
       }
     };
     _dataChannel?.onDataChannelState = (state) {
-      print('📡 DataChannel state: $state');
+      debugPrint('📡 DataChannel state: $state');
     };
 
     _peerConnection.onIceConnectionState = (state) {
-      print('🧊 ICE Connection state: $state');
+      debugPrint('🧊 ICE Connection state: $state');
     };
 
     _peerConnection.onSignalingState = (state) {
-      print('📡 Signaling state: $state');
+      debugPrint('📡 Signaling state: $state');
     };
 
     _peerConnection.onIceGatheringState = (state) {
-      print('🧊 ICE Gathering state: $state');
+      debugPrint('🧊 ICE Gathering state: $state');
     };
   }
 
@@ -92,7 +92,7 @@ class WebrtcService {
     };
 
     _dataChannel?.onDataChannelState = (state) {
-      print('📡 DataChannel state: $state');
+      debugPrint('📡 DataChannel state: $state');
     };
   }
 
@@ -218,12 +218,12 @@ class WebrtcService {
         _receivingBuffer = Uint8List(_expectedSize);
         _receivedBytes = 0;
 
-        print('📥 Receiving $_receivingFileName ($_expectedSize bytes)');
+        debugPrint('📥 Receiving $_receivingFileName ($_expectedSize bytes)');
         break;
 
       case 'done':
-        print('✅ File received: $_receivingFileName');
-        print('📦 Bytes received: $_receivedBytes');
+        debugPrint('✅ File received: $_receivingFileName');
+        debugPrint('📦 Bytes received: $_receivedBytes');
         if (_receivingBuffer != null && _receivingFileName != null) {
           final savedFile = await saveReceivedFile(
             _receivingBuffer!,
@@ -231,7 +231,7 @@ class WebrtcService {
           );
           onFileReceived?.call(savedFile, _receivingFileName!);
 
-          print('💾 File saved to: ${savedFile.path}');
+          debugPrint('💾 File saved to: ${savedFile.path}');
         }
         _receivingBuffer = null;
         break;
